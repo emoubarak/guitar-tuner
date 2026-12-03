@@ -1,7 +1,7 @@
 """Microphone choice and capture through PipeWire. Never changes the gain."""
 import os, re, subprocess, threading
 import numpy as np
-from pitch import RATE, WINDOW, HOP, detect, Tracker
+from pitch import FMIN, RATE, WINDOW, HOP, detect, Tracker
 
 ENV = dict(os.environ, LC_ALL="C.UTF-8")
 
@@ -47,6 +47,7 @@ class Mic:
     """on_frame(frequency or None, dB) and on_state(sources, active, error) are called off the GTK thread."""
     def __init__(self, on_frame, on_state, wanted=None):
         self.on_frame, self.on_state, self.wanted = on_frame, on_state, wanted
+        self.fmin = FMIN
         self.proc, self.active, self.stop, self.lock = None, None, False, threading.Lock()
         self.wake = threading.Event()
 
@@ -106,6 +107,6 @@ class Mic:
             if skip:
                 skip -= 1
                 continue
-            f, _, db = detect(buf)
+            f, _, db = detect(buf, self.fmin)
             if proc is self.proc:
                 self.on_frame(tr.push(f, db), db)

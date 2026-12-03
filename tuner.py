@@ -6,10 +6,11 @@ gi.require_version("Gtk", "4.0"); gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from mic import Mic
-from pitch import TUNINGS, freq_midi, midi_freq, name, nearest_string
+from pitch import TUNINGS, freq_midi, lowest, midi_freq, name, nearest_string, transpose
 
 APP = "io.github.emoubarak.GuitarTuner"
 CONF = os.path.join(GLib.get_user_config_dir(), "guitar-tuner.json")
+SHIFT = 12             # transpose range, in semitones
 OK = 3                 # cents: a string within this is in tune
 CSS = """
 .note{font-size:120px;font-weight:700;letter-spacing:-.03em}
@@ -18,6 +19,10 @@ CSS = """
 .intune{color:#248a3d}.off{color:#c45f00}
 .dark .intune{color:#30d158}.dark .off{color:#ff9f0a}
 .string{min-width:56px;min-height:60px;border-radius:16px;padding:2px;font-size:19px;font-weight:600}
+.step{min-width:44px;min-height:40px}
+.shift{min-width:118px;min-height:40px;font-feature-settings:"tnum"}
+.shift.on{background:#0071e3}
+.shift.on label{color:white}
 .string.active{background:#0071e3}
 .string.active label,.string.done label{color:white}
 .string.done{background:#248a3d}
@@ -35,6 +40,10 @@ class Win(Adw.ApplicationWindow):
         if self.conf.get("tuning") not in TUNINGS:
             self.conf["tuning"] = "Standard"
         self.a4 = min(450, max(430, int(self.conf.get("a4", 440))))
+        try:
+            self.conf["transpose"] = min(SHIFT, max(-SHIFT, int(self.conf.get("transpose", 0))))
+        except (TypeError, ValueError):
+            self.conf["transpose"] = 0
         self.freq = self.cents = None
         self.needle, self.last, self.target = 0.0, 0, None
         self.locked, self.done, self.ok_since = None, set(), None
@@ -66,6 +75,15 @@ class Win(Adw.ApplicationWindow):
         self.gauge.set_draw_func(self.draw)
         self.advice = Gtk.Label(label="Play a string", css_classes=["advice"])
         self.detail = Gtk.Label(label=" ", css_classes=["cents", "dim-label"], vexpand=True, valign=Gtk.Align.START)
+        shift = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_bottom=2)
+        shift.append(Gtk.Label(label="Transpose", margin_end=4))
+        self.down = Gtk.Button(icon_name="list-remove-symbolic", tooltip_text="One semitone lower", css_classes=["step"])
+        self.up = Gtk.Button(icon_name="list-add-symbolic", tooltip_text="One semitone higher", css_classes=["step"])
+        self.reset = Gtk.Button(tooltip_text="Back to no transposition", css_classes=["shift"])
+        for b, get in ((self.down, lambda: self.conf["transpose"] - 1), (self.reset, lambda: 0),
+                       (self.up, lambda: self.conf["transpose"] + 1)):
+            b.connect("clicked", lambda _, get=get: self.set_transpose(get()))
+            shift.append(b)
         self.row = Gtk.Box(spacing=8, homogeneous=True)
         self.auto = Gtk.Label(css_classes=["dim-label"], wrap=True, justify=Gtk.Justification.CENTER)
         m = Gtk.Box(spacing=12, margin_top=10)
@@ -79,7 +97,7 @@ class Win(Adw.ApplicationWindow):
         for o in ("low", "high", "full"):
             self.level.remove_offset_value(o)
         m.append(self.level)
-        for w in (self.note, self.gauge, self.advice, self.detail, self.row, self.auto, m):
+        for w in (self.note, self.gauge, self.advice, self.detail, shift, self.row, self.auto, m):
             body.append(w)
         view = Adw.ToolbarView(content=body)
         view.add_top_bar(bar); view.add_top_bar(self.banner)
@@ -88,9 +106,11 @@ class Win(Adw.ApplicationWindow):
         self.style = Adw.StyleManager.get_default()
         self.style.connect("notify::dark", lambda *_: self.theme())
         self.theme()
+        self.paint_transpose()
         self.build_strings()
         self.mic = Mic(lambda f, d: GLib.idle_add(self.frame, f, d),
                        lambda s, a, e: GLib.idle_add(self.state, s, a, e), self.conf.get("mic"))
+        self.mic.fmin = lowest(self.strings, self.a4)
         self.mic.start()
         self.connect("close-request", self.on_close)
         self.add_tick_callback(self.tick)
@@ -105,11 +125,35 @@ class Win(Adw.ApplicationWindow):
 
     def on_a4(self, s):
         self.a4 = self.conf["a4"] = int(s.get_value())
-        self.done.clear(); self.save(); self.paint_strings()
+        self.done.clear(); self.save(); self.retarget()
 
     def on_tuning(self, *_):
         self.conf["tuning"] = list(TUNINGS)[self.tun.get_selected()]
-        self.locked = None; self.done.clear(); self.save(); self.build_strings()
+        self.locked = None; self.done.clear(); self.save(); self.build_strings(); self.retarget()
+
+    def set_transpose(self, n):
+        n = min(SHIFT, max(-SHIFT, n))
+        if n != self.conf["transpose"]:
+            self.conf["transpose"] = n
+            self.done.clear(); self.save(); self.paint_transpose(); self.build_strings(); self.retarget()
+
+    def paint_transpose(self):
+        n = self.conf["transpose"]
+        self.reset.set_label(f"{n:+d} semitone{'s' if abs(n) > 1 else ''}".replace("-", "−") if n else "0 semitones")
+        (self.reset.add_css_class if n else self.reset.remove_css_class)("on")
+        self.reset.set_sensitive(bool(n))
+        self.down.set_sensitive(n > -SHIFT); self.up.set_sensitive(n < SHIFT)
+
+    def retarget(self):
+        """The targets changed: listen low enough and forget the reading made against the old ones."""
+        self.mic.fmin = lowest(self.strings, self.a4)
+        self.ok_since = None
+        self.clear()
+
+    def clear(self):
+        self.freq = self.cents = self.target = None
+        self.note.set_label("–"); self.detail.set_label(" ")
+        self.advice.set_label("Play a string"); self.colour(None); self.paint_strings()
 
     def on_mic(self, *_):
         i = self.mics.get_selected()
@@ -130,7 +174,7 @@ class Win(Adw.ApplicationWindow):
     # ---- strings
     @property
     def strings(self):
-        return TUNINGS[self.conf["tuning"]]
+        return transpose(TUNINGS[self.conf["tuning"]], self.conf["transpose"])
 
     def build_strings(self):
         while (c := self.row.get_first_child()):
@@ -183,9 +227,8 @@ class Win(Adw.ApplicationWindow):
         now = time.monotonic()
         if f is None:
             if self.freq and now - self.last > 1.5:
-                self.freq = None; self.ok_since = None
-                self.note.set_label("–"); self.detail.set_label(" ")
-                self.advice.set_label("Play a string"); self.colour(None); self.paint_strings()
+                self.ok_since = None
+                self.clear()
             return False
         t = self.locked if self.locked is not None else nearest_string(f, self.strings, self.a4)
         goal = self.strings[t]

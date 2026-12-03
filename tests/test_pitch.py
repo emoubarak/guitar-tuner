@@ -33,4 +33,20 @@ for i in range(0, len(sig) - WINDOW, HOP):
 mid = [x for x in out[36:56] if x]
 assert mid and all(abs(x - 82.41) < 1 for x in mid), mid
 assert abs(out[-1] - 164.81) < 1, out[-1]
+for tn, ms in TUNINGS.items():
+    for k in range(-12, 13):
+        tun = transpose(ms, k)
+        for i, m in enumerate(tun):
+            for off in (-100, -30, 0, 30):
+                f = midi_freq(m) * 2 ** (off / 1200)
+                t = np.arange(WINDOW) / RATE
+                x = .05 * sum((.3 if h == 1 else 1 / h) * np.sin(2 * np.pi * f * h * t + h) for h in range(1, 9))
+                g = detect(x + .002 * rng.standard_normal(WINDOW), lowest(tun))[0]
+                e = abs(1200 * math.log2(g / f)) if g else 9999
+                assert e < 2, (tn, k, m, off, g, f)
+                if abs(off) <= 30: assert tun[nearest_string(g, tun)] == m, (tn, k, m, off)
+assert lowest(TUNINGS["Standard"]) == FMIN
+noise = sum(detect(.05 * rng.standard_normal(WINDOW), 35)[0] is not None for _ in range(300))
+assert noise == 0, noise
+print("transpose: all tunings from -12 to +12 read, no note in noise")
 print("decay: octave kept, new attack followed")

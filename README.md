@@ -2,10 +2,11 @@
 
 A guitar tuner for the Linux desktop. Plug in a microphone, play a string, and the app tells you to tighten or loosen it.
 
-![The tuner in dark and light mode: a low E nine cents flat, then an A in tune](docs/screenshot.png)
+![The tuner in dark and light mode: a low E nine cents flat, then a low D in tune with the tuning transposed two semitones down](docs/screenshot.png)
 
 - Detects the string you play. Tap a string to lock it.
 - Seven tunings: standard, drop D, half step down, whole step down, DADGAD, open G, open D.
+- Transpose: shift any tuning by up to 12 semitones, down or up.
 - Reference A from 430 to 450 Hz.
 - Uses your default microphone, or the one you pick in the window. If you unplug it, the app switches to another.
 - Skips monitors, filters and network tunnels when it lists microphones, and leaves your gain alone.

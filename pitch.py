@@ -37,7 +37,12 @@ def name(m):
     return NOTES[m % 12]
 
 
-def detect(x):
+def lowest(tuning, a4=440.0):
+    """Lowest frequency to look for: FMIN, or lower for a tuning that goes down to it."""
+    return min(FMIN, midi_freq(min(tuning) - 2.5, a4))
+
+
+def detect(x, fmin=FMIN):
     """Return (frequency or None, periodicity, level in dBFS)."""
     x = np.nan_to_num(np.asarray(x, dtype=np.float64), posinf=0, neginf=0)
     x = x - x.mean()
@@ -52,7 +57,7 @@ def detect(x):
     lag = np.arange(n)
     m = c[n - lag] + c[n] - c[lag]
     d = 2 * r / np.maximum(m, 1e-12)
-    lo, hi = int(RATE / FMAX), int(RATE / FMIN)
+    lo, hi = int(RATE / FMAX), int(RATE / fmin)
     neg = np.flatnonzero(d[:hi] < 0)
     if not len(neg):
         return None, 0.0, db
@@ -101,6 +106,10 @@ class Tracker:
             return None
         self.ref = float(np.mean(near))
         return self.ref
+
+
+def transpose(tuning, semitones):
+    return [m + semitones for m in tuning]
 
 
 def nearest_string(f, tuning, a4=440.0):

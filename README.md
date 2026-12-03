@@ -35,6 +35,10 @@ cd guitar-tuner
 
 Or run `python3 tuner.py`.
 
+## Web version
+
+`web/` is the same tuner for a browser: static files, no build, no dependency. Serve the folder over HTTPS or from localhost (browsers refuse the microphone otherwise): `python3 -m http.server -d web --bind 127.0.0.1`, then open http://localhost:8000. Tests: `node web/pitch.test.mjs`.
+
 ## How it works
 
 `pitch.py` runs the McLeod pitch method on 128 ms windows, every 32 ms. A note appears when three readings out of five

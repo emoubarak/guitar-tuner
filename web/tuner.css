@@ -1,0 +1,28 @@
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--ctl:#e5e5ea;--fg:#1c1c1e;--dim:#5f5f66;--ok:#248a3d;--off:#c45f00;--accent:#0071e3}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--card:#2c2c2e;--ctl:#3f3f43;--fg:#f5f5f7;--dim:#aeaeb4;--ok:#30d158;--off:#ff9f0a}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.4 Inter,system-ui,sans-serif}
+main{width:100%;max-width:600px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:24px;background:var(--card);box-shadow:0 8px 30px #0002;text-align:center}
+header,footer,.shift{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}.shift{justify-content:center}
+label{display:flex;align-items:center;gap:8px;color:var(--dim);min-width:0}
+select,input,button{font:inherit;color:var(--fg);background:var(--ctl);border:0;border-radius:12px;min-height:44px;padding:0 12px;max-width:100%}
+select{min-width:0}footer label{flex:1 1 260px}footer select{flex:1}
+input{width:80px}button{cursor:pointer}button:disabled{cursor:default;color:var(--dim)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#note{font-size:clamp(72px,20vh,120px);line-height:1;font-weight:700;letter-spacing:-.03em}
+#gauge{width:100%;height:120px}
+#advice{font-size:22px;font-weight:600}
+#detail,#auto{color:var(--dim);font-variant-numeric:tabular-nums;margin:0}
+.intune{color:var(--ok)}.off{color:var(--off)}
+#reset{min-width:130px}#reset.on{background:var(--accent);color:#fff}
+#down,#up{min-width:48px;font-size:20px}
+#strings{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#strings button{padding:8px 0;min-height:60px;border-radius:16px;font-size:19px;font-weight:600}
+#strings small{display:block;font-size:12px;font-weight:400}
+#strings .active{background:var(--accent);color:#fff}#strings .done{background:#248a3d;color:#fff}
+.level{flex:1 1 120px;height:8px;border-radius:4px;background:var(--ctl);overflow:hidden}
+#level{display:block;height:100%;width:100%;background:var(--ok);transform:scaleX(0);transform-origin:left}
+#banner{background:var(--ctl);border-radius:12px;padding:10px 14px}
+#banner button{background:var(--accent);color:#fff}

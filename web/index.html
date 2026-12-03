@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar Tuner</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tuner.css">
+<script type="module" src="tuner.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <label>Tuning <select id="tuning"></select></label>
+    <label>Reference A <span class="unit"><input id="a4" type="number" min="430" max="450" step="1"> Hz</span></label>
+  </header>
+  <div id="banner" role="alert" hidden><span id="bannerText"></span> <button id="retry" type="button">Try again</button></div>
+  <div id="note">–</div>
+  <canvas id="gauge" aria-hidden="true"></canvas>
+  <div id="advice">Play a string</div>
+  <div id="detail">&nbsp;</div>
+  <div class="shift" role="group" aria-label="Transpose">
+    <span>Transpose</span>
+    <button id="down" type="button" aria-label="One semitone lower">−</button>
+    <button id="reset" type="button" title="Back to no transposition"></button>
+    <button id="up" type="button" aria-label="One semitone higher">+</button>
+  </div>
+  <div id="strings" role="group" aria-label="Strings"></div>
+  <p id="auto" role="status"></p>
+  <footer>
+    <label>Microphone <select id="mic"></select></label>
+    <div class="level" title="Level from the microphone"><i id="level"></i></div>
+  </footer>
+</main>
+</body>
+</html>

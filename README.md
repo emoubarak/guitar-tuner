@@ -1,6 +1,9 @@
 # guitar-tuner
 
-A guitar tuner for the Linux desktop. Plug in a microphone, play a string, and the app tells you to tighten or loosen it.
+A guitar tuner for guitarists on the Linux desktop: play a string near the microphone and it says whether to tighten
+or loosen it. A browser version is in `web/`.
+
+[![tests](https://github.com/emoubarak/guitar-tuner/actions/workflows/tests.yml/badge.svg)](https://github.com/emoubarak/guitar-tuner/actions/workflows/tests.yml)
 
 ![The tuner in dark and light mode: a low E nine cents flat, then a low D in tune with the tuning transposed two semitones down](docs/screenshot.png)
 
@@ -37,7 +40,13 @@ Or run `python3 tuner.py`.
 
 ## Web version
 
-`web/` is the same tuner for a browser: static files, no build, no dependency. Serve the folder over HTTPS or from localhost (browsers refuse the microphone otherwise): `python3 -m http.server -d web --bind 127.0.0.1`, then open http://localhost:8000. Tests: `node web/pitch.test.mjs`.
+`web/` is the same tuner as static files, with no build step and no dependency. Browsers allow the microphone only over
+HTTPS or on localhost:
+
+```bash
+python3 -m http.server -d web --bind 127.0.0.1
+# then open http://localhost:8000
+```
 
 ## How it works
 
@@ -45,10 +54,28 @@ Or run `python3 tuner.py`.
 agree. A low string loses its fundamental as it decays and can read an octave too high, so the app keeps the octave
 until you play a new attack.
 
-`python3 tests/test_pitch.py` checks each string of each tuning on synthetic tones, detuned up to 45 cents, with a weak
-fundamental and noise. Worst error: 0.11 cents.
+## Tests
 
-Play one string at a time: chords give meaningless notes.
+```bash
+python3 tests/test_pitch.py   # needs NumPy
+node web/pitch.test.mjs       # the JavaScript port, at 48 and 44.1 kHz
+```
+
+Both synthesise each string of each tuning, detuned by up to 45 cents, with a weak fundamental and noise, and fail on a
+wrong octave, on noise read as a note or on an error of 2 cents or more. The largest error they print is 0.11 cents in
+Python and 0.12 cents in JavaScript. The user interfaces and microphone handling have no automated test.
+
+## Design choices
+
+- Pitch detection (`pitch.py`) has no UI or audio dependency, so it is tested on its own. `web/pitch.js` is a port of
+  it: a change to one has to be made in the other.
+- Audio is captured with `parec` and microphones are listed with `pactl`, which work on PipeWire and PulseAudio.
+- The microphone gain is never changed.
+
+## Limits
+
+- One string at a time: chords give meaningless notes.
+- The desktop app needs `pactl` and `parec`.
 
 ## License
 

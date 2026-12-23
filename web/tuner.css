@@ -1,5 +1,8 @@
 :root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--ctl:#e5e5ea;--fg:#1c1c1e;--dim:#5f5f66;--ok:#248a3d;--off:#c45f00;--accent:#0071e3}
-@media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--card:#2c2c2e;--ctl:#3f3f43;--fg:#f5f5f7;--dim:#aeaeb4;--ok:#30d158;--off:#ff9f0a}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1c1e;--card:#2c2c2e;--ctl:#3f3f43;--fg:#f5f5f7;--dim:#aeaeb4;--ok:#30d158;--off:#ff9f0a}}
+/* theme imposed by a page of the same origin that frames the tuner */
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1c1c1e;--card:#2c2c2e;--ctl:#3f3f43;--fg:#f5f5f7;--dim:#aeaeb4;--ok:#30d158;--off:#ff9f0a}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.4 Inter,system-ui,sans-serif}

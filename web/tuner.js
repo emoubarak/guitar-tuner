@@ -1,5 +1,15 @@
 import {TUNINGS, WINDOW_S, HOP_S, detect, Tracker, freqMidi, midiFreq, lowest, name, nearestString, transpose} from "./pitch.js";
 const $ = (id) => document.getElementById(id);
+// Framed by a page of the same origin (a hub of apps): it may impose a theme, never saved here.
+if (window.top !== window) {
+  document.documentElement.classList.add("in-hub");
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || e.data?.hub !== "theme") return;
+    if (e.data.theme === "light" || e.data.theme === "dark") document.documentElement.dataset.theme = e.data.theme;
+    else delete document.documentElement.dataset.theme;
+  });
+  parent.postMessage({hub: "ready"}, location.origin);
+}
 const SHIFT = 12, OK = 3, KEY = "guitar-tuner";      // transpose range (semitones), in-tune margin (cents)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let conf = {};
@@ -132,6 +142,7 @@ async function start() {
 async function list(active) {
   const ds = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
   $("mic").replaceChildren(...ds.map((d) => new Option(d.label || "Microphone", d.deviceId, false, d.deviceId === active)));
+  $("foot").hidden = !ds.length;
 }
 $("mic").onchange = () => { conf.mic = $("mic").value; save(); start(); };
 $("retry").onclick = start;

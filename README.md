@@ -33,10 +33,23 @@ Tested on Fedora 44 with GNOME on Wayland.
 ```bash
 git clone https://github.com/emoubarak/guitar-tuner.git
 cd guitar-tuner
-./install.sh        # adds "Guitar Tuner" to your app grid
+./guitar-tuner install   # adds "Guitar Tuner" to your app grid
 ```
 
-Or run `python3 tuner.py`.
+## Use
+
+Open "Guitar Tuner" from the app grid, or run `./guitar-tuner`. Play a string.
+
+| Command | What it does |
+|---|---|
+| `guitar-tuner` | opens the window |
+| `guitar-tuner install`, `uninstall` | adds it to the app grid, removes it |
+| `guitar-tuner doctor [--json]` | checks GTK, NumPy and the audio tools |
+| `guitar-tuner config`, `status` | say that there is nothing to configure and no service |
+
+## Configuration
+
+None: the tuning, the reference and the microphone are chosen in the window.
 
 ## Web version
 
@@ -59,6 +72,10 @@ until you play a new attack.
 - Owns: telling whether one string is sharp or flat, as a GTK app or a web page.
 - Does not: read chords, record, or change the microphone gain.
 
+## Works with
+
+- Nothing else is needed. It works with PipeWire or PulseAudio, through `pactl` and `parec`.
+
 ## Data sources
 
 - No external data: your microphone, processed on your machine.
@@ -67,6 +84,7 @@ until you play a new attack.
 
 ```bash
 python3 tests/test_pitch.py   # needs NumPy
+python3 tests/test_verbs.py
 node web/pitch.test.mjs       # the JavaScript port, at 48 and 44.1 kHz
 ```
 

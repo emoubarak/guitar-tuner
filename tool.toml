@@ -1,0 +1,6 @@
+name = "guitar-tuner"
+summary = "A guitar tuner for the Linux desktop, with a browser version."
+command = "guitar-tuner"
+skill = "skills/guitar-tuner"
+approvals = false
+engine = false

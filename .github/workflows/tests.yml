@@ -19,4 +19,6 @@ jobs:
           node-version: "22"
       - run: pip install numpy
       - run: python3 tests/test_pitch.py
+      - run: python3 tests/test_verbs.py
+      - run: pip install ruff && ruff check --select F guitar-tuner tests
       - run: node web/pitch.test.mjs

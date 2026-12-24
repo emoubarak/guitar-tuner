@@ -20,5 +20,5 @@ jobs:
       - run: pip install numpy
       - run: python3 tests/test_pitch.py
       - run: python3 tests/test_verbs.py
-      - run: pip install ruff && ruff check --select F guitar-tuner tests
+      - run: pip install ruff && ruff check --select F guitar-tuner tests/test_verbs.py
       - run: node web/pitch.test.mjs

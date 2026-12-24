@@ -15,6 +15,15 @@ or loosen it. A browser version is in `web/`.
 - Skips monitors, filters and network tunnels when it lists microphones, and leaves your gain alone.
 - Follows the system light or dark theme.
 
+## Scope
+
+- Owns: telling whether one string is sharp or flat, as a GTK app or a web page.
+- Does not: read chords, record, or change the microphone gain.
+
+## Data sources
+
+- No external data: your microphone, processed on your machine.
+
 ## Requirements
 
 PipeWire (or PulseAudio) with `pactl` and `parec`, Python 3, GTK 4.12+, libadwaita 1.4+, PyGObject with cairo, NumPy.

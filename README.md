@@ -1,21 +1,36 @@
 # guitar-tuner
 
-A guitar tuner for guitarists on the Linux desktop: play a string near the microphone and it says whether to tighten
-or loosen it. A browser version is in `web/`.
+![The tuner in dark and light mode: a low E nine cents flat, then a low D in tune with the tuning transposed two semitones down](docs/screenshot.png)
 
 [![tests](https://github.com/emoubarak/guitar-tuner/actions/workflows/tests.yml/badge.svg)](https://github.com/emoubarak/guitar-tuner/actions/workflows/tests.yml)
 
-![The tuner in dark and light mode: a low E nine cents flat, then a low D in tune with the tuning transposed two semitones down](docs/screenshot.png)
+**Play a string near your microphone and it tells you to tighten or loosen it: a guitar tuner for the Linux desktop.**
 
-- Detects the string you play. Tap a string to lock it.
-- Seven tunings: standard, drop D, half step down, whole step down, DADGAD, open G, open D.
-- Transpose: shift any tuning by up to 12 semitones, down or up.
-- Reference A from 430 to 450 Hz.
-- Uses your default microphone, or the one you pick in the window. If you unplug it, the app switches to another.
-- Skips monitors, filters and network tunnels when it lists microphones, and leaves your gain alone.
-- Follows the system light or dark theme.
+- Detects which string you play; tap one to lock it.
+- Seven tunings, transpose by up to 12 semitones, reference A from 430 to 450 Hz.
+- A native GTK app, and the same tuner in `web/` as static files for a browser.
 
-## Requirements
+## Install
+
+```bash
+git clone https://github.com/emoubarak/guitar-tuner.git
+cd guitar-tuner
+./guitar-tuner install   # adds "Guitar Tuner" to your app grid
+./guitar-tuner doctor
+```
+
+```
+Added to the app grid.
+[ok] python: 3.14
+[ok] gi: found
+[ok] numpy: found
+[ok] cairo: found
+[ok] pactl: /usr/bin/pactl
+[ok] parec: /usr/bin/parec
+[ok] app grid: ~/.local/share/applications/io.github.emoubarak.GuitarTuner.desktop
+```
+
+### Requirements
 
 PipeWire (or PulseAudio) with `pactl` and `parec`, Python 3, GTK 4.12+, libadwaita 1.4+, PyGObject with cairo, NumPy.
 
@@ -28,14 +43,6 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 python3
 
 Tested on Fedora 44 with GNOME on Wayland.
 
-## Install
-
-```bash
-git clone https://github.com/emoubarak/guitar-tuner.git
-cd guitar-tuner
-./guitar-tuner install   # adds "Guitar Tuner" to your app grid
-```
-
 ## Use
 
 Open "Guitar Tuner" from the app grid, or run `./guitar-tuner`. Play a string.
@@ -46,6 +53,16 @@ Open "Guitar Tuner" from the app grid, or run `./guitar-tuner`. Play a string.
 | `guitar-tuner install`, `uninstall` | adds it to the app grid, removes it |
 | `guitar-tuner doctor [--json]` | checks GTK, NumPy and the audio tools |
 | `guitar-tuner config`, `status` | say that there is nothing to configure and no service |
+
+## Features
+
+- Detects the string you play. Tap a string to lock it.
+- Seven tunings: standard, drop D, half step down, whole step down, DADGAD, open G, open D.
+- Transpose: shift any tuning by up to 12 semitones, down or up.
+- Reference A from 430 to 450 Hz.
+- Uses your default microphone, or the one you pick in the window. If you unplug it, the app switches to another.
+- Skips monitors, filters and network tunnels when it lists microphones, and leaves your gain alone.
+- Follows the system light or dark theme.
 
 ## Configuration
 

@@ -1,14 +1,27 @@
+<div align="center">
+
 # guitar-tuner
 
-![The tuner in dark and light mode: a low E nine cents flat, then a low D in tune with the tuning transposed two semitones down](docs/screenshot.png)
+**Native GTK4/PipeWire guitar tuner for the Linux desktop (plus a zero-dependency web version): auto string detection, 7 tunings, and transposition.**
 
-[![tests](https://github.com/emoubarak/guitar-tuner/actions/workflows/tests.yml/badge.svg)](https://github.com/emoubarak/guitar-tuner/actions/workflows/tests.yml)
+[![Tests](https://github.com/emoubarak/guitar-tuner/actions/workflows/tests.yml/badge.svg)](https://github.com/emoubarak/guitar-tuner/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-3a9bff)](LICENSE)
+![GTK4 + PipeWire](https://img.shields.io/badge/platform-GTK4%20%C2%B7%20PipeWire%20%C2%B7%20Web-30d158)
 
-**Play a string near your microphone and it tells you to tighten or loosen it: a guitar tuner for the Linux desktop.**
+<p>
+  <a href="#install">Quick Start</a> ·
+  <a href="#requirements">Requirements</a>
+</p>
 
-- Detects which string you play; tap one to lock it.
-- Seven tunings, transpose by up to 12 semitones, reference A from 430 to 450 Hz.
-- A native GTK app, and the same tuner in `web/` as static files for a browser.
+<img src="docs/screenshot.png" alt="Guitar Tuner in dark and light mode" width="85%">
+
+</div>
+
+---
+
+- **Automatic string detection:** pluck a string near your mic, or tap a string to lock it.
+- **7 tunings & transposition:** transpose up to 12 semitones, adjustable reference A (430-450 Hz).
+- **Desktop & browser:** native GTK4 + libadwaita app plus static web files in `web/`.
 
 ## Install
 
